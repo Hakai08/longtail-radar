@@ -7,6 +7,3 @@
   "forwardPorts": [6080],
   "hostRequirements": { "cpus": 2 }
 }
-
-🔑 Desktop password: vscode
-🌐 Open port 6080 in the Ports tab (globe icon) → Connect
