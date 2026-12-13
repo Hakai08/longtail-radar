@@ -127,16 +127,28 @@ function mapPools(
     .filter((t) => Boolean(t.baseToken.symbol && t.baseToken.symbol !== "—"));
 }
 
+const GT_HEADERS = {
+  Accept: "application/json",
+  "User-Agent": "LongTailRadar/1.0",
+};
+
 async function gtFetch(
   path: string,
 ): Promise<{ data?: GTPool[] | null; included?: GTIncluded[] | null } | null> {
-  try {
-    const res = await fetch(`${GT_BASE}${path}`, { cache: "no-store" });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`${GT_BASE}${path}`, { headers: GT_HEADERS });
+      if (res.status === 429 && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 500));
+        continue;
+      }
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
   }
+  return null;
 }
 
 export async function fetchPools(
@@ -159,7 +171,7 @@ export async function fetchPoolDetail(address: string): Promise<PoolDetail | nul
       try {
         const res = await fetch(
           `${GT_BASE}/networks/solana/pools/${encodeURIComponent(address)}/ohlcv/hour?aggregate=1&limit=168&currency=usd`,
-          { cache: "no-store" },
+          { headers: GT_HEADERS },
         );
         if (!res.ok) return null;
         return await res.json();

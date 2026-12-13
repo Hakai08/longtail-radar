@@ -3,5 +3,8 @@ node_modules
 out
 .env*.local
 .vercel
+.netlify
+.open-next
+.wrangler
 *.tsbuildinfo
 next-env.d.ts

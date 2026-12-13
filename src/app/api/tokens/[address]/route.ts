@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { cached } from "@/lib/cache";
-import { fetchPoolDetail } from "@/lib/geckoterminal";
+import { cacheGet, cached } from "@/lib/cache";
+import { fetchPoolDetail, type RadarToken } from "@/lib/geckoterminal";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,15 @@ export async function GET(
   const detail = await cached(`radar:detail:${address}`, 60_000, () =>
     fetchPoolDetail(address),
   );
-  if (!detail) {
-    return NextResponse.json({ error: "pool not found" }, { status: 404 });
+  if (detail) {
+    return NextResponse.json(detail);
   }
-  return NextResponse.json(detail);
+  const listCache = cacheGet<{ tokens?: RadarToken[] }>("radar:tokens");
+  const fallbackPool = listCache?.tokens?.find(
+    (t) => t.address === address || t.id === `solana_${address}`,
+  );
+  if (fallbackPool) {
+    return NextResponse.json({ pool: fallbackPool, ohlcv: [], coingecko: null });
+  }
+  return NextResponse.json({ error: "pool not found" }, { status: 404 });
 }

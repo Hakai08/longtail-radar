@@ -25,7 +25,9 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   if (inflight) return (inflight.value as Promise<T>).catch(() => undefined as unknown as T);
   const p = fn()
     .then((v) => {
-      store.set(key, { value: v, expires: Date.now() + ttlMs });
+      if (v != null) {
+        store.set(key, { value: v, expires: Date.now() + ttlMs });
+      }
       return v;
     })
     .finally(() => store.delete(`${key}:inflight`));

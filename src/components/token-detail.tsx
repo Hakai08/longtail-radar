@@ -218,7 +218,7 @@ export function TokenDetail({
 
             <div className="mt-5 flex gap-2">
               <a
-                href={`https://jup.ag/swap/SOL-${pool.baseToken.address}`}
+                href={`https://jup.ag/swap?sell=So11111111111111111111111111111111111111112&buy=${pool.baseToken.address}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 font-mono text-xs text-cyan-300 hover:bg-cyan-500/20"

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 type PoolsResponse = Awaited<ReturnType<typeof fetchPools>>;
 
 async function loadTokens(): Promise<PoolsResponse> {
-  return cached("radar:tokens", 30_000, async () => {
+  return cached("radar:agent:tokens", 30_000, async () => {
     const [trending, fresh] = await Promise.all([
       fetchPools("trending_pools").catch(() => []),
       fetchPools("new_pools").catch(() => []),

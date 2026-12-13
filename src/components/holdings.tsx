@@ -144,7 +144,7 @@ export function Holdings({
                   </span>
                 )}
                 <a
-                  href={`https://jup.ag/swap/SOL-${h.mint}`}
+                  href={`https://jup.ag/swap?sell=So11111111111111111111111111111111111111112&buy=${h.mint}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex h-7 items-center gap-1 rounded border border-line px-2 font-mono text-[10px] text-fog transition-colors hover:border-cyan-500/50 hover:text-cyan-300"

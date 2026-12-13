@@ -5,7 +5,13 @@ const GT_BASE = "https://api.geckoterminal.com/api/v2";
 
 /** Optional CoinGecko demo/pro key. Without it the free public API is used. */
 const KEY = process.env.COINGECKO_API_KEY?.trim();
-const HEADERS: Record<string, string> = KEY ? { "x-cg-demo-api-key": KEY } : {};
+const BASE_HEADERS: Record<string, string> = {
+  Accept: "application/json",
+  "User-Agent": "LongTailRadar/1.0",
+};
+const HEADERS: Record<string, string> = KEY
+  ? { ...BASE_HEADERS, "x-cg-demo-api-key": KEY }
+  : BASE_HEADERS;
 
 function num(x: unknown): number | null {
   const n = typeof x === "string" ? parseFloat(x) : typeof x === "number" ? x : NaN;
@@ -33,7 +39,7 @@ async function gtCoingeckoId(mint: string): Promise<string | null> {
     try {
       const res = await fetch(
         `${GT_BASE}/networks/solana/tokens/${encodeURIComponent(mint)}`,
-        { cache: "no-store" },
+        { headers: BASE_HEADERS },
       );
       if (!res.ok) return null;
       const j = (await res.json()) as {
@@ -61,7 +67,7 @@ export async function cgTokenOnchain(mint: string): Promise<CgToken | null> {
     try {
       const res = await fetch(
         `${CG_BASE}/onchain/networks/solana/tokens/${encodeURIComponent(mint)}`,
-        { headers: HEADERS, cache: "no-store" },
+        { headers: HEADERS },
       );
       if (res.ok) {
         const j = await res.json();
@@ -89,7 +95,7 @@ export async function cgTokenOnchain(mint: string): Promise<CgToken | null> {
     try {
       const res = await fetch(
         `${CG_BASE}/simple/price?ids=${encodeURIComponent(coinId)}&vs_currencies=usd&include_market_cap=true&include_24hr_vol=true&include_24hr_change=true`,
-        { cache: "no-store" },
+        { headers: BASE_HEADERS },
       );
       if (!res.ok) return null;
       const j = (await res.json()) as Record<string, Record<string, number | undefined>>;
@@ -118,7 +124,7 @@ export async function cgSolPrice(): Promise<{ priceUsd: number | null; change24h
     try {
       const res = await fetch(
         `${CG_BASE}/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true`,
-        { headers: HEADERS, cache: "no-store" },
+        { headers: HEADERS },
       );
       if (!res.ok) return { priceUsd: null, change24h: null };
       const j = await res.json();
